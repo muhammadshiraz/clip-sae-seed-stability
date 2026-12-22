@@ -55,10 +55,12 @@ def main():
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--ks", type=int, nargs="+", default=[16, 32, 64])
+    p.add_argument("--only", nargs="+", help="train only these groups, e.g. topk_k32 msae")
     a = p.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     Xtr, Xte, yte, T, back = load(a.emb)
+    Xtr = Xtr.to(device)  # 100 MB, avoids a CPU-to-GPU copy at every step
     out = Path(a.out)
     (out / "models").mkdir(parents=True, exist_ok=True)
     # finished models are reused on a rerun, but only if they were trained with the same settings
@@ -74,6 +76,8 @@ def main():
     print(metrics[0])
 
     configs = [("topk", k) for k in a.ks] + [("msae", None)]
+    if a.only:
+        configs = [(m, k) for m, k in configs if (f"{m}_k{k}" if k else m) in a.only]
     for method, k in configs:
         for seed in a.seeds:
             torch.manual_seed(seed)
@@ -91,13 +95,13 @@ def main():
                 print(f"{tag}: training", flush=True)
             with torch.no_grad():
                 if not cached:
-                    sae.b_pre.copy_(Xtr.median(0).values.to(device))
+                    sae.b_pre.copy_(Xtr.median(0).values)
             opt = torch.optim.Adam(sae.parameters(), lr=a.lr)
             g = torch.Generator().manual_seed(seed)
             for ep in range(0 if cached else a.epochs):
-                perm = torch.randperm(len(Xtr), generator=g)
+                perm = torch.randperm(len(Xtr), generator=g).to(device)
                 for i in range(0, len(Xtr), a.bs):
-                    xb = Xtr[perm[i:i + a.bs]].to(device)
+                    xb = Xtr[perm[i:i + a.bs]]
                     loss = sae.loss(xb)
                     opt.zero_grad()
                     loss.backward()
