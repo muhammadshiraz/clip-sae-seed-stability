@@ -1,0 +1,34 @@
+[
+  {
+    "group": "msae",
+    "live_latents_mean": 3953,
+    "stable_frac": 0.009190556492411467,
+    "median_match_cos": 0.21643662452697754,
+    "same_name_frac_stable": 0.7247706422018348,
+    "same_name_frac_unstable": 0.10713981788783933
+  },
+  {
+    "group": "topk_k16",
+    "live_latents_mean": 4048,
+    "stable_frac": 0.009551255660765747,
+    "median_match_cos": 0.3822953701019287,
+    "same_name_frac_stable": 0.7931034482758621,
+    "same_name_frac_unstable": 0.18929254302103252
+  },
+  {
+    "group": "topk_k32",
+    "live_latents_mean": 4096,
+    "stable_frac": 0.004964192708333333,
+    "median_match_cos": 0.3492906093597412,
+    "same_name_frac_stable": 0.7704918032786885,
+    "same_name_frac_unstable": 0.1649627872740656
+  },
+  {
+    "group": "topk_k64",
+    "live_latents_mean": 4096,
+    "stable_frac": 0.0016276041666666667,
+    "median_match_cos": 0.2915880084037781,
+    "same_name_frac_stable": 0.85,
+    "same_name_frac_unstable": 0.14207694815780894
+  }
+]

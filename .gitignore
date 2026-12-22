@@ -1,0 +1,7 @@
+# large / regenerable files (rebuilt by run_all.py)
+data/
+embeddings/
+results*/models/
+.venv/
+__pycache__/
+*.pyc
